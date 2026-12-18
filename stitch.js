@@ -1,4 +1,4 @@
-/* Bubli — assemblage des photos en une image 360° équirectangulaire (WebGL2).
+/* BubllIgor — assemblage des photos en une image 360° équirectangulaire (WebGL2).
    Chaque photo est connue par son orientation (quaternion monde, X est, Y nord, Z haut)
    et le champ de vision de l'appareil. On projette toutes les photos sur la sphère
    et on les fond entre elles avec un poids qui favorise le centre de chaque photo. */

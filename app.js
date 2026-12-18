@@ -1,4 +1,4 @@
-/* Bubli — appli principale : galerie, capture guidée, visionneuse, partage. */
+/* BubllIgor — appli principale : galerie, capture guidée, visionneuse, partage. */
 (function () {
   'use strict';
   const { qmul, qaxis, qrot, deviceQuat, link } = PanoViewer.math;
@@ -75,7 +75,7 @@
     items.sort((a, b) => b.created - a.created);
     list.innerHTML = '';
     if (!items.length) {
-      list.innerHTML = '<div class="empty">Aucune bulle pour l\'instant. Ouvrez Bubli sur votre téléphone et touchez « Nouvelle bulle ».</div>';
+      list.innerHTML = '<div class="empty">Aucune bulle pour l\'instant. Ouvrez BubllIgor sur votre téléphone et touchez « Nouvelle bulle ».</div>';
       list.style.display = 'block';
       return;
     }
@@ -163,7 +163,7 @@
         try { Cap.perm = await DeviceOrientationEvent.requestPermission(); } catch (e) { Cap.perm = 'error'; }
       }
       window.addEventListener('deviceorientation', onOrient);
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Caméra indisponible : ouvrez Bubli en https dans Safari ou Chrome.');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Caméra indisponible : ouvrez BubllIgor en https dans Safari ou Chrome.');
       Cap.stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
         video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } },
@@ -171,8 +171,8 @@
       const v = $('video'); v.srcObject = Cap.stream; await v.play();
       await new Promise((r) => setTimeout(r, 1200));
       if (!Cap.gotSensor) throw new Error(Cap.perm && Cap.perm !== 'granted'
-        ? 'Bubli a besoin du capteur de mouvement : autorisez « Mouvement et orientation », puis réessayez.'
-        : 'Aucun gyroscope détecté sur cet appareil. Ouvrez Bubli sur votre téléphone pour créer une bulle.');
+        ? 'BubllIgor a besoin du capteur de mouvement : autorisez « Mouvement et orientation », puis réessayez.'
+        : 'Aucun gyroscope détecté sur cet appareil. Ouvrez BubllIgor sur votre téléphone pour créer une bulle.');
       $('cIntro').style.display = 'none';
       GLO.init();
       cancelAnimationFrame(Cap.raf);
@@ -545,7 +545,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 .b{position:fixed;right:14px;bottom:16px;color:#bfc6d6;font-size:13px;background:#0009;padding:6px 10px;border-radius:999px}</style>
 </head><body><canvas id="c"></canvas><div class="t">${esc(name)}</div>
 <div class="h" id="h">Faites glisser pour regarder autour · molette pour zoomer</div>
-<div class="b">Bulle 360° · Bubli</div>
+<div class="b">Bulle 360° · BubllIgor</div>
 <script>${viewerJs.replace(/<\/script/gi, '<\\/script')}<\/script>
 <script>
 var v=new PanoViewer(document.getElementById('c'),{fov:80});

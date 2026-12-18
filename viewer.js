@@ -1,4 +1,4 @@
-/* Bubli — visionneuse de photo 360° (équirectangulaire), WebGL2, sans dépendance.
+/* BubllIgor — visionneuse de photo 360° (équirectangulaire), WebGL2, sans dépendance.
    Utilisée dans l'appli et dans les pages autonomes exportées. */
 (function (global) {
   'use strict';

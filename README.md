@@ -1,7 +1,7 @@
-# Bubli — bulles photo à 360°
+# BubllIgor — bulles photo à 360°
 
 Appli web (PWA) : on se place au centre d'un lieu, on tourne sur soi avec le téléphone,
-Bubli prend les photos toute seule grâce au gyroscope, les assemble en une image 360°
+BubllIgor prend les photos toute seule grâce au gyroscope, les assemble en une image 360°
 (équirectangulaire), et on s'y promène à la souris, au doigt ou en bougeant le téléphone.
 
 - **Capture guidée** : 30 points à viser (tour à hauteur des yeux, en haut, en bas, plafond, sol), déclenchement automatique quand le téléphone est immobile sur le point.
