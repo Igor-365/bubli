@@ -1,0 +1,50 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;background:#222">
+<script src="../viewer.js"></script><script src="../stitch.js"></script>
+<script>
+// Test de bout en bout : panorama de référence -> photos simulées (orientation connue) -> assemblage -> comparaison
+const { qmul, qaxis, qrot, deviceQuat, link } = PanoViewer.math;
+function gtPano(W){
+  const c=document.createElement('canvas');c.width=W;c.height=W/2;const x=c.getContext('2d');
+  for(let i=0;i<24;i++)for(let j=0;j<12;j++){x.fillStyle=`hsl(${i*15},70%,${30+j*4}%)`;x.fillRect(i*W/24,j*W/24,W/24+1,W/24+1);}
+  x.fillStyle='#fff';x.font=`bold ${W/40}px sans-serif`;x.textAlign='center';
+  const L=['N','NE','E','SE','S','SO','O','NO'];
+  for(let k=0;k<8;k++)x.fillText(L[k],W/2+k*W/8>W?W/2+k*W/8-W:W/2+k*W/8,W/4);
+  x.strokeStyle='#000';x.lineWidth=3;for(let i=0;i<=24;i++){x.beginPath();x.moveTo(i*W/24,0);x.lineTo(i*W/24,W/2);x.stroke();}
+  return c;
+}
+function renderShot(gt,q,w,h,fovLong){
+  // rendu indépendant (CPU) d'une photo d'appareil sténopé orienté par q
+  const tl=Math.tan(fovLong*Math.PI/360),tanW=w>=h?tl:tl*w/h,tanH=h>=w?tl:tl*h/w;
+  const src=gt.getContext('2d').getImageData(0,0,gt.width,gt.height),W=gt.width,H=gt.height;
+  const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d'),im=ctx.createImageData(w,h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const px=((x+.5)/w*2-1)*tanW,py=(1-(y+.5)/h*2)*tanH;const n=Math.hypot(px,py,1);
+    const d=qrot(q,[px/n,py/n,-1/n]);const lon=Math.atan2(d[0],d[1]),lat=Math.asin(Math.max(-1,Math.min(1,d[2])));
+    const u=Math.min(W-1,Math.floor((lon/(2*Math.PI)+.5)*W)),v=Math.min(H-1,Math.floor((.5-lat/Math.PI)*H));
+    const si=(v*W+u)*4,di=(y*w+x)*4;for(let k=0;k<4;k++)im.data[di+k]=src.data[si+k];
+  }
+  ctx.putImageData(im,0,0);return c;
+}
+window.run=async function(){
+  const gt=gtPano(1024);
+  const targets=[];const ring=(p,n,o)=>{for(let i=0;i<n;i++)targets.push([o+i*360/n,p]);};
+  ring(0,12,0);ring(42,8,22.5);ring(-42,8,22.5);targets.push([0,88],[0,-88]);
+  const shots=targets.map(([yaw,pitch])=>{
+    const q=deviceQuat(-yaw+ (Math.random()-.5)*4, 90+pitch+(Math.random()-.5)*4, (Math.random()-.5)*6, 0);
+    return {q,img:renderShot(gt,q,240,320,63)};
+  });
+  const out=BubliStitch.stitch({fovLong:63,shots},1024);
+  const a=out.getContext('webgl2');
+  // relire le résultat dans un canvas 2D
+  const c2=document.createElement('canvas');c2.width=1024;c2.height=512;c2.getContext('2d').drawImage(out,0,0);
+  const A=c2.getContext('2d').getImageData(0,0,1024,512).data,B=gt.getContext('2d').getImageData(0,0,1024,512).data;
+  let se=0,n=0;for(let y=40;y<472;y++)for(let x=0;x<1024;x++){const i=(y*1024+x)*4;for(let k=0;k<3;k++){const d=A[i+k]-B[i+k];se+=d*d;n++;}}
+  const psnr=10*Math.log10(255*255/(se/n));
+  document.body.appendChild(c2);c2.style.width='100%';
+  // vérif visionneuse : yaw 0 regarde le nord (centre de l'image)
+  const vc=document.createElement('canvas');vc.style.cssText='width:400px;height:300px';document.body.appendChild(vc);
+  const v=new PanoViewer(vc,{fov:60,autoRotate:false,preserve:true});v.setImage(gt);
+  window.viewerObj=v;
+  return {psnr};
+};
+</script>
